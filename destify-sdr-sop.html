@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Destify — SDR Lead Flow SOP</title>
+<script>
+  (function(){
+    const correct = "Cancun2026!";
+    const stored = sessionStorage.getItem("destify_sop_auth");
+    if(stored !== correct){
+      document.addEventListener("DOMContentLoaded", function(){
+        document.body.innerHTML = `
+          <div style="min-height:100vh;background:#132040;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;">
+            <div style="background:white;border-radius:16px;padding:40px 48px;text-align:center;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+              <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:700;color:#132040;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;">DESTIFY</div>
+              <div style="font-size:13px;color:#6B7A8D;margin-bottom:28px;">SDR Lead Management SOP</div>
+              <input id="pw" type="password" placeholder="Enter password" style="width:100%;padding:12px 16px;border:1.5px solid #DACED9;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px;box-sizing:border-box;" onkeydown="if(event.key==='Enter')checkPw()"/>
+              <button onclick="checkPw()" style="width:100%;padding:12px;background:#1B8088;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;">Access SOP</button>
+              <div id="err" style="color:#E8604C;font-size:12px;margin-top:10px;display:none;">Incorrect password. Try again.</div>
+            </div>
+          </div>`;
+        setTimeout(()=>document.getElementById("pw").focus(),100);
+      });
+    }
+    function checkPw(){
+      const val = document.getElementById("pw").value;
+      if(val === correct){ sessionStorage.setItem("destify_sop_auth", correct); location.reload(); }
+      else { document.getElementById("err").style.display="block"; document.getElementById("pw").value=""; document.getElementById("pw").focus(); }
+    }
+    window.checkPw = checkPw;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lagoon:#1B8088;--lagoon-lt:#C4E8EB;--lagoon-dk:#0F5559;
+    --pina:#F5F0E8;--pina-dk:#EDE5D8;--deep-sea:#132040;
+    --coral:#E8604C;--coral-lt:#FCDDD9;--sky:#A8D4E8;--sky-lt:#DDF0F7;
+    --sand:#E8D9C8;--green:#2D7A4F;--green-lt:#C8E8D6;
+    --gray:#6B7A8D;--gray-lt:#EDE8E0;--white:#FFFFFF;
+    --text:#132040;--border:#DACED9;
+    --teal:var(--lagoon);--teal-lt:var(--lagoon-lt);--teal-dk:var(--lagoon-dk);
+    --amber:var(--coral);--amber-lt:var(--coral-lt);--amber-dk:#C0412F;
+    --blue:#2166A8;--blue-lt:var(--sky-lt);--purple:#5A3E8F;--purple-lt:#E5DFF5;
+    --red:var(--coral);--red-lt:var(--coral-lt);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--pina);color:var(--text);font-size:13px;line-height:1.5}
+  h1,h2,h3,.section-title,.card-title,.step-title,.handoff-title{font-family:'Cormorant Garamond',Georgia,serif}
+  header{background:linear-gradient(135deg,var(--deep-sea) 0%,var(--lagoon-dk) 60%,var(--lagoon) 100%);color:white;padding:28px 40px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:3px solid var(--coral)}
+  header .brand{display:flex;align-items:center;gap:16px}
+  header .logo{width:52px;height:52px;background:var(--pina);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:22px;color:var(--lagoon-dk);letter-spacing:-1px}
+  header h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;letter-spacing:.5px}
+  header p{font-family:'DM Sans',sans-serif;font-size:11px;opacity:.75;margin-top:3px;letter-spacing:.3px}
+  .tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 14px;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+  .tabs{display:flex;background:var(--deep-sea);padding:0 40px;gap:2px;overflow-x:auto}
+  .tab-btn{padding:11px 18px;border:none;background:transparent;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;letter-spacing:.3px}
+  .tab-btn:hover{color:var(--sky)}
+  .tab-btn.active{color:white;border-bottom-color:var(--coral)}
+  main{max-width:1400px;margin:0 auto;padding:28px 40px 60px}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .section-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:700;color:var(--lagoon-dk);margin-bottom:16px;display:flex;align-items:center;gap:10px;letter-spacing:.2px}
+  .section-title::before{content:'';width:4px;height:20px;background:var(--coral);border-radius:2px;display:inline-block;flex-shrink:0}
+  .grid{display:grid;gap:18px}.g-3{grid-template-columns:repeat(3,1fr)}.g-4{grid-template-columns:repeat(4,1fr)}.g-2{grid-template-columns:repeat(2,1fr)}.g-5{grid-template-columns:repeat(5,1fr)}
+  @media(max-width:900px){.g-3,.g-4,.g-5{grid-template-columns:1fr 1fr}.g-2{grid-template-columns:1fr}main{padding:16px 16px 40px}header{padding:20px}.tabs{padding:0 16px}}
+  @media(max-width:550px){.g-3,.g-4,.g-5,.g-2{grid-template-columns:1fr}}
+  .card{background:white;border-radius:12px;border:1px solid var(--border);padding:18px 20px;transition:box-shadow .2s;box-shadow:0 1px 4px rgba(19,32,64,.05)}
+  .card:hover{box-shadow:0 6px 20px rgba(19,32,64,.10)}
+  .card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+  .card-title{font-size:13px;font-weight:700}.card-sub{font-size:11px;color:var(--gray);margin-top:1px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px}
+  .badge-teal{background:var(--teal-lt);color:var(--teal-dk)}.badge-amber{background:var(--amber-lt);color:var(--amber-dk)}.badge-blue{background:var(--blue-lt);color:var(--blue)}.badge-purple{background:var(--purple-lt);color:var(--purple)}.badge-red{background:var(--red-lt);color:var(--red)}.badge-green{background:var(--green-lt);color:var(--green)}.badge-gray{background:var(--gray-lt);color:var(--gray)}
+  .sla{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--gray-lt);font-size:12px}.sla:last-child{border-bottom:none}
+  .sla-time{font-weight:700;font-size:13px;color:var(--teal-dk)}
+  .funnel{display:flex;flex-direction:column;gap:0;position:relative}
+  .funnel-step{display:flex;align-items:flex-start;gap:16px;padding:16px 20px;background:white;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;position:relative;cursor:pointer;transition:all .2s}
+  .funnel-step:hover{border-color:var(--lagoon);box-shadow:0 2px 10px rgba(27,128,136,.15)}
+  .funnel-step.expanded{border-color:var(--teal);border-left:4px solid var(--teal)}
+  .step-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;margin-top:1px;color:white}
+  .step-body{flex:1}.step-title{font-weight:700;font-size:14px}.step-owner{font-size:11px;color:var(--gray);margin-top:2px}
+  .step-arrow{font-size:18px;color:var(--border);margin-left:auto;margin-top:2px;transition:transform .2s;flex-shrink:0}
+  .funnel-step.expanded .step-arrow{transform:rotate(90deg);color:var(--teal)}
+  .step-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+  .funnel-step.expanded .step-detail{display:block}
+  .connector{display:flex;justify-content:center;align-items:center;height:20px;color:var(--teal);font-size:20px;line-height:1;margin:-4px 0;position:relative;z-index:1}
+  .pipeline{display:flex;gap:6px;flex-wrap:wrap}
+  .pipeline-stage{border-radius:8px;padding:10px 14px;font-size:11px;font-weight:600;text-align:center;position:relative;min-width:110px;flex:1;border:1px solid var(--border);background:white;cursor:pointer;transition:all .2s}
+  .pipeline-stage:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+  .pipeline-stage .stage-num{font-size:18px;font-weight:800;display:block;margin-bottom:4px}
+  .pipeline-stage .stage-label{display:block;line-height:1.3}
+  .pipeline-stage .stage-action{font-size:10px;color:var(--gray);margin-top:5px;display:block;font-weight:400}
+  .rule-block{border-left:3px solid var(--amber);background:var(--amber-lt);border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;margin:8px 0}
+  .rule-block strong{color:var(--amber-dk)}
+  .stop-block{border-left:3px solid var(--red);background:var(--red-lt);border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;margin:8px 0}
+  .tip-block{border-left:3px solid var(--lagoon);background:var(--lagoon-lt);border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;margin:8px 0}
+  table.qual{width:100%;border-collapse:collapse;font-size:12px}
+  table.qual th{background:var(--lagoon-dk);color:white;padding:9px 12px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.3px;font-family:'DM Sans',sans-serif}
+  table.qual td{padding:8px 12px;border-bottom:1px solid var(--gray-lt);vertical-align:top}
+  table.qual tr:last-child td{border-bottom:none}
+  table.qual tr:nth-child(even) td{background:var(--pina)}
+  .kpi-card{background:white;border-radius:12px;border:1px solid var(--border);padding:20px;text-align:center;box-shadow:0 1px 4px rgba(19,32,64,.05)}
+  .kpi-num{font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;font-weight:700;line-height:1}
+  .kpi-label{font-size:10px;color:var(--gray);margin-top:6px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;font-family:'DM Sans',sans-serif}
+  .kpi-sub{font-size:10px;color:var(--gray);margin-top:3px}
+  .checklist{list-style:none}
+  .checklist li{padding:5px 0;display:flex;gap:8px;align-items:flex-start;font-size:12px;border-bottom:1px solid var(--gray-lt)}
+  .checklist li:last-child{border-bottom:none}
+  .checklist li::before{content:'○';color:var(--gray);font-size:11px;margin-top:2px;flex-shrink:0}
+  .checklist li.done::before{content:'✓';color:var(--green)}
+  .divider{height:1px;background:var(--border);margin:24px 0}
+  .handoff-row{display:flex;align-items:stretch;gap:0;margin-bottom:10px;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 1px 4px rgba(19,32,64,.06)}
+  .handoff-owner{background:var(--lagoon-dk);color:white;writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);font-size:10px;font-weight:700;padding:12px 8px;display:flex;align-items:center;justify-content:center;letter-spacing:1.5px;text-transform:uppercase;min-width:36px;font-family:'DM Sans',sans-serif}
+  .handoff-content{padding:14px 16px;flex:1;background:white}
+  .handoff-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:15px;margin-bottom:6px;color:var(--lagoon-dk)}
+  .obj-card{background:white;border-radius:10px;border:1px solid var(--border);overflow:hidden;margin-bottom:10px;box-shadow:0 1px 4px rgba(19,32,64,.05)}
+  .obj-question{background:var(--sky-lt);padding:10px 14px;font-weight:700;font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;color:var(--lagoon-dk)}
+  .obj-answer{padding:10px 14px;font-size:12px;background:white}
+  .flow-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  @media(max-width:850px){.flow-layout{grid-template-columns:1fr}}
+  .mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mb8{margin-bottom:8px}.mb16{margin-bottom:16px}
+  .tooltip-host{position:relative;display:inline-block}
+  .tooltip-host .tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--deep-sea);color:white;border-radius:6px;padding:6px 10px;font-size:11px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+  .tooltip-host:hover .tooltip{opacity:1}
+  .big-arrow{text-align:center;color:var(--teal);font-size:28px;line-height:1;margin:8px 0}
+  .source-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .source-pill{border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;border:1.5px solid}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">D</div>
+    <div>
+      <h1>SDR Lead Management SOP</h1>
+      <p>META &nbsp;·&nbsp; WEBSITE &nbsp;·&nbsp; TIKTOK &nbsp;·&nbsp; MESSAGING CHANNELS &nbsp;·&nbsp; FACEBOOK GROUPS</p>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+    <span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:700;letter-spacing:3px;text-transform:uppercase;opacity:.9">DESTIFY</span>
+    <span class="tag">v2.0 · April 2026</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('overview',this)">📊 Overview</button>
+  <button class="tab-btn" onclick="showTab('flow',this)">🔄 Lead Flow</button>
+  <button class="tab-btn" onclick="showTab('channels',this)">📡 Channels & SLAs</button>
+  <button class="tab-btn" onclick="showTab('qualify',this)">✅ Qualification</button>
+  <button class="tab-btn" onclick="showTab('pipelines',this)">🏗 Pipelines</button>
+  <button class="tab-btn" onclick="showTab('handoff',this)">🤝 Handoff & Rules</button>
+  <button class="tab-btn" onclick="showTab('scripts',this)">💬 Scripts</button>
+  <button class="tab-btn" onclick="showTab('kpis',this)">📈 KPIs</button>
+</div>
+
+<main>
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="section-title">High-Level Funnel at a Glance</div>
+  <div class="grid g-5 mb16">
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--lagoon)">5 min</div><div class="kpi-label">SLA — Meta & Web</div><div class="kpi-sub">Response target</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--blue)">2 min</div><div class="kpi-label">SLA — DM / Chat</div><div class="kpi-sub">Response target</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--coral)">3</div><div class="kpi-label">Qualify Questions</div><div class="kpi-sub">Core screening</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--deep-sea)">8</div><div class="kpi-label">Social Pipeline Stages</div><div class="kpi-sub">SDR-owned</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--green)">12</div><div class="kpi-label">Sales Pipeline Stages</div><div class="kpi-sub">Travel Expert owned</div></div>
+  </div>
+  <div class="section-title mt24">Lead Sources</div>
+  <div class="grid g-5 mb16">
+    <div class="card" style="border-top:3px solid #1877F2;">
+      <div class="card-header"><div class="icon" style="background:var(--sky-lt);">📘</div><div><div class="card-title">Meta Lead Forms</div><div class="card-sub">Facebook & Instagram</div></div></div>
+      <div class="badge badge-blue">5 min SLA</div>
+      <p class="mt8" style="font-size:11px;color:var(--gray);">Auto-creates in HubSpot. Highest volume channel. Call → SMS → Meta DM.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--lagoon);">
+      <div class="card-header"><div class="icon" style="background:var(--lagoon-lt);">🌐</div><div><div class="card-title">Website Forms</div><div class="card-sub">destify.com</div></div></div>
+      <div class="badge badge-teal">5 min SLA</div>
+      <p class="mt8" style="font-size:11px;color:var(--gray);">Higher intent than Meta. Assume they've done research. Call immediately.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--deep-sea);">
+      <div class="card-header"><div class="icon" style="background:var(--sky-lt);">🎵</div><div><div class="card-title">TikTok</div><div class="card-sub">Organic & Paid DMs</div></div></div>
+      <div class="badge badge-purple">2 min SLA</div>
+      <p class="mt8" style="font-size:11px;color:var(--gray);">Growing channel. DMs routed via HubSpot inbox. Keep responses short & human.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--coral);">
+      <div class="card-header"><div class="icon" style="background:var(--coral-lt);">💬</div><div><div class="card-title">Meta DM / ManyChat</div><div class="card-sub">Click-to-msg & Organic</div></div></div>
+      <div class="badge badge-amber">2 min SLA</div>
+      <p class="mt8" style="font-size:11px;color:var(--gray);">Review ManyChat transcript first. Don't restart automation questions.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--sand);">
+      <div class="card-header"><div class="icon" style="background:var(--pina-dk);">👥</div><div><div class="card-title">Facebook Groups</div><div class="card-sub">Community Engagement</div></div></div>
+      <div class="badge badge-gray">Flexible</div>
+      <p class="mt8" style="font-size:11px;color:var(--gray);">Trust-building only. No Calendly links upfront. Log hot leads in HubSpot.</p>
+    </div>
+  </div>
+  <div class="section-title mt24">The SDR Role — In Plain English</div>
+  <div class="grid g-3">
+    <div class="card" style="background:var(--teal-dk);color:white;border:none;">
+      <div style="font-size:28px;margin-bottom:8px;">⚡</div>
+      <div class="card-title" style="color:white;font-size:15px;">Speed</div>
+      <p style="margin-top:8px;font-size:12px;opacity:.85;">The faster you respond, the higher the close rate. SLAs are not suggestions.</p>
+    </div>
+    <div class="card" style="background:var(--amber);color:white;border:none;">
+      <div style="font-size:28px;margin-bottom:8px;">🔍</div>
+      <div class="card-title" style="color:white;font-size:15px;">Qualify</div>
+      <p style="margin-top:8px;font-size:12px;opacity:.9;">You are a high-speed filter with empathy. Confirm timeline, destination intent, openness to an expert. That's it.</p>
+    </div>
+    <div class="card" style="background:var(--blue);color:white;border:none;">
+      <div style="font-size:28px;margin-bottom:8px;">📅</div>
+      <div class="card-title" style="color:white;font-size:15px;">Book & Handoff</div>
+      <p style="margin-top:8px;font-size:12px;opacity:.9;">Book via Round Robin Calendly. Log notes. Convert to Deal. Then stop — Travel Expert owns.</p>
+    </div>
+  </div>
+  <div class="stop-block mt16"><strong>🛑 HARD STOP RULE:</strong> Once a Lead is converted to a Deal, SDR outreach stops completely. No follow-ups, no asset sends, no answering questions. Travel Expert owns all communication.</div>
+</div>
+
+<!-- LEAD FLOW -->
+<div id="tab-flow" class="tab-panel">
+  <div class="section-title">End-to-End Lead Flow (Click any step to expand)</div>
+  <div class="flow-layout">
+    <div>
+      <div class="funnel-step" onclick="toggleStep(this)">
+        <div class="step-num" style="background:var(--teal)">1</div>
+        <div class="step-body">
+          <div class="step-title">Lead Enters System</div>
+          <div class="step-owner">📡 Source: Meta · Website · TikTok · DM · Facebook Group</div>
+          <div class="step-detail">
+            <div class="source-row">
+              <span class="source-pill" style="border-color:#1877F2;color:#1877F2;">📘 Meta Lead Form</span>
+              <span class="source-pill" style="border-color:var(--teal);color:var(--teal);">🌐 Website Form</span>
+              <span class="source-pill" style="border-color:var(--deep-sea);color:var(--deep-sea);">🎵 TikTok DM</span>
+              <span class="source-pill" style="border-color:var(--amber);color:var(--amber);">💬 Meta DM/ManyChat</span>
+              <span class="source-pill" style="border-color:var(--purple);color:var(--purple);">👥 FB Group</span>
+            </div>
+            <div class="tip-block">Meta & Website → auto-creates Lead in HubSpot. DM/TikTok → appears in HubSpot Conversations Inbox.</div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="connector">↓</div>
+      <div class="funnel-step" onclick="toggleStep(this)">
+        <div class="step-num" style="background:var(--teal)">2</div>
+        <div class="step-body">
+          <div class="step-title">SDR Immediate Response (within SLA)</div>
+          <div class="step-owner">👤 Owner: SDR · Stage: New Social Lead</div>
+          <div class="step-detail">
+            <div class="grid g-2 mt8">
+              <div><div class="badge badge-blue mb8">Meta Lead Form — 5 min</div><ul class="checklist"><li>Call attempt immediately</li><li>SMS via HubSpot if no answer</li><li>Send Meta message (if available)</li><li>Log all activity in Lead record</li></ul></div>
+              <div><div class="badge badge-teal mb8">Website Form — 5 min</div><ul class="checklist"><li>Call immediately</li><li>SMS if missed</li><li>Log call outcome</li><li>Assume higher intent</li></ul></div>
+              <div><div class="badge badge-amber mb8">Meta DM / TikTok — 2 min</div><ul class="checklist"><li>Review ManyChat transcript first</li><li>Acknowledge prior context</li><li>1–2 qualifying questions max</li><li>Keep messages short & human</li></ul></div>
+              <div><div class="badge badge-gray mb8">If SLA Missed</div><ul class="checklist"><li>Follow up within 15 min</li><li>Retry at 1 hour</li><li>End-of-day touch</li></ul></div>
+            </div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="connector">↓</div>
+      <div class="funnel-step" onclick="toggleStep(this)">
+        <div class="step-num" style="background:var(--blue)">3</div>
+        <div class="step-body">
+          <div class="step-title">Conversation Started?</div>
+          <div class="step-owner">👤 Owner: SDR · Stage: Attempted Contact → Connected</div>
+          <div class="step-detail">
+            <div class="grid g-2 mt8">
+              <div><div class="badge badge-green mb8">YES → Continue</div><p style="font-size:12px;">Move to qualification. Keep tone friendly, calm, confident. No robotic scripts.</p></div>
+              <div><div class="badge badge-red mb8">NO → Follow-up Sequence</div><p style="font-size:12px;">15 min → 1 hour → EOD touch. Log all attempts in HubSpot.</p></div>
+            </div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="connector">↓</div>
+      <div class="funnel-step" onclick="toggleStep(this)">
+        <div class="step-num" style="background:var(--blue)">4</div>
+        <div class="step-body">
+          <div class="step-title">Qualification</div>
+          <div class="step-owner">👤 Owner: SDR · Stage: Qualified Lead</div>
+          <div class="step-detail">
+            <p style="font-size:12px;margin-bottom:8px;">Ask these 3 core questions — as a conversation, not a checklist:</p>
+            <table class="qual">
+              <tr><th>#</th><th>Question</th><th>What You're Measuring</th></tr>
+              <tr><td>1</td><td>When are you hoping to get married or travel?</td><td>Timeline (12–18 months = high intent)</td></tr>
+              <tr><td>2</td><td>Do you have a destination in mind?</td><td>Destination intent & flexibility</td></tr>
+              <tr><td>3</td><td>Have you worked with a travel expert before?</td><td>Decision authority & openness</td></tr>
+            </table>
+            <div class="grid g-2 mt8"><div class="rule-block">Answers clear → <strong>BOOK</strong></div><div class="tip-block">Answers vague → <strong>NURTURE</strong></div></div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+    </div>
+    <div>
+      <div class="funnel-step" onclick="toggleStep(this)" style="border-left:4px solid var(--green)">
+        <div class="step-num" style="background:var(--green)">5A</div>
+        <div class="step-body">
+          <div class="step-title">✅ Qualified → Book Meeting</div>
+          <div class="step-owner">👤 Owner: SDR · Stage: Meeting Booked</div>
+          <div class="step-detail">
+            <ul class="checklist mt8"><li>Confirm availability preference</li><li>Book via Round Robin Calendly (preferred)</li><li>Confirm meeting via email + SMS</li><li>Update Lead Status → "Qualified – Meeting Booked"</li><li>Write qualification summary in notes</li><li>Document assets sent</li><li>Flag any red flags clearly</li></ul>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="connector">↓</div>
+      <div class="funnel-step" onclick="toggleStep(this)" style="border-left:4px solid var(--amber)">
+        <div class="step-num" style="background:var(--amber)">6</div>
+        <div class="step-body">
+          <div class="step-title">Convert Lead → Deal (MQL → SQL)</div>
+          <div class="step-owner">👤 Owner: SDR (converts) → Travel Expert (owns deal)</div>
+          <div class="step-detail">
+            <div class="rule-block mt8"><strong>Before converting, verify all notes are logged:</strong><br/>Qualification summary · assets sent · red flags · contact confirmed</div>
+            <ul class="checklist mt8"><li>Convert Lead to Deal in HubSpot</li><li>Deal auto-enters: <strong>Unassigned Deal → New Leads</strong></li><li>Round Robin assigns Travel Expert</li><li>SDR ceases all outreach immediately</li></ul>
+            <div class="stop-block mt8"><strong>🛑 SDR STOPS HERE.</strong> Travel Expert owns all communication from this point forward.</div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="connector">↓</div>
+      <div class="funnel-step" onclick="toggleStep(this)" style="border-left:4px solid var(--purple)">
+        <div class="step-num" style="background:var(--purple)">7</div>
+        <div class="step-body">
+          <div class="step-title">Travel Expert — Sales Pipeline</div>
+          <div class="step-owner">👤 Owner: Travel Expert · Pipeline: Main Sales (146962616)</div>
+          <div class="step-detail">
+            <p style="font-size:12px;margin-bottom:8px;">The deal progresses through the Main Sales Pipeline stages:</p>
+            <div style="font-size:11px;line-height:2;">
+              <span class="badge badge-gray">Unassigned Deal</span> → <span class="badge badge-blue">New Leads</span> → <span class="badge badge-blue">Initial Connect</span> → <span class="badge badge-amber">Building Quote</span> → <span class="badge badge-amber">Quote Sent</span> → <span class="badge badge-amber">Consultation</span> → <span class="badge badge-purple">Pending Wedding Date</span> → <span class="badge badge-teal">Waiting on Deposits</span> → <span class="badge badge-teal">Pending Approval</span> → <span class="badge badge-green">Converted</span>
+            </div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="connector" style="margin-top:16px;border-top:1px dashed var(--border);padding-top:16px;">OR</div>
+      <div class="funnel-step" onclick="toggleStep(this)" style="border-left:4px solid var(--gray);margin-top:8px;">
+        <div class="step-num" style="background:var(--gray)">5B</div>
+        <div class="step-body">
+          <div class="step-title">Not Ready → Nurture</div>
+          <div class="step-owner">👤 Owner: SDR · Stage: Nurture Short / Long Term</div>
+          <div class="step-detail">
+            <ul class="checklist mt8"><li>Update Lead Status → "Nurture"</li><li>Send helpful asset (max 2 at once)</li><li>Set follow-up task in HubSpot</li><li>Light-touch communication only</li><li>Log asset sent in notes</li></ul>
+            <div class="tip-block mt8">Goal: Stay helpful, not pushy. Re-qualify when lead shows new intent signals.</div>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHANNELS -->
+<div id="tab-channels" class="tab-panel">
+  <div class="section-title">Channel Intake Details & SLAs</div>
+  <div class="grid g-3">
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--sky-lt);font-size:20px;">📘</div><div><div class="card-title">Meta Lead Form Ads</div><div class="card-sub">Facebook & Instagram Ads</div></div></div><div class="sla"><span>SLA</span><span class="sla-time">5 minutes</span></div><div class="sla"><span>Tone</span><span class="badge badge-blue">Direct</span></div><div class="sla"><span>Primary Goal</span><span>Confirm intent</span></div><div class="sla"><span>Next Step</span><span class="badge badge-teal">Call</span></div><div class="mt8"><p style="font-size:11px;color:var(--gray);margin-bottom:6px;">Actions (in order):</p><ol style="padding-left:16px;font-size:12px;line-height:1.8;"><li>Call attempt immediately</li><li>Send SMS via HubSpot</li><li>Send Meta message (if available)</li><li>Log all activity in Lead record</li></ol></div><div class="rule-block mt8">High Intent signals: specific destination, 12–18 month timeline, quick response, budget awareness.</div></div>
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--lagoon-lt);font-size:20px;">🌐</div><div><div class="card-title">Website Forms</div><div class="card-sub">destify.com submissions</div></div></div><div class="sla"><span>SLA</span><span class="sla-time">5 minutes</span></div><div class="sla"><span>Tone</span><span class="badge badge-teal">Professional</span></div><div class="sla"><span>Primary Goal</span><span>Qualify</span></div><div class="sla"><span>Next Step</span><span class="badge badge-teal">Book</span></div><div class="mt8"><ol style="padding-left:16px;font-size:12px;line-height:1.8;"><li>Call lead immediately</li><li>SMS if no answer</li><li>Log call outcome</li><li>Share assets if conversation starts</li></ol></div><div class="tip-block mt8">Assume higher intent than Meta leads — these leads sought us out.</div></div>
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--coral-lt);font-size:20px;">🎵</div><div><div class="card-title">TikTok</div><div class="card-sub">Organic DMs & Paid</div></div></div><div class="sla"><span>SLA</span><span class="sla-time">2 minutes</span></div><div class="sla"><span>Tone</span><span class="badge badge-purple">Casual, short</span></div><div class="sla"><span>Primary Goal</span><span>Build trust</span></div><div class="sla"><span>Next Step</span><span class="badge badge-blue">Call or Book</span></div><div class="mt8"><ol style="padding-left:16px;font-size:12px;line-height:1.8;"><li>Respond in HubSpot Conversations Inbox</li><li>Match casual, human tone</li><li>Ask 1–2 qualifying questions</li><li>Move toward call or booking quickly</li></ol></div><div class="tip-block mt8">TikTok audience skews younger/earlier stage. Build rapport before qualification.</div></div>
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--coral-lt);font-size:20px;">💬</div><div><div class="card-title">Meta DM + ManyChat</div><div class="card-sub">Click-to-msg, Organic, ManyChat handoff</div></div></div><div class="sla"><span>SLA</span><span class="sla-time">2 minutes</span></div><div class="sla"><span>Tone</span><span class="badge badge-amber">Casual, short</span></div><div class="sla"><span>Primary Goal</span><span>Build trust</span></div><div class="sla"><span>Next Step</span><span class="badge badge-teal">Call</span></div><div class="mt8"><ol style="padding-left:16px;font-size:12px;line-height:1.8;"><li>Review ManyChat transcript first</li><li>Acknowledge previous context</li><li>Ask only 1–2 new qualifying questions</li><li>Keep messages short — no long paragraphs</li></ol></div><div class="stop-block mt8">Never restart automation questions already answered in ManyChat.</div></div>
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--lagoon-lt);font-size:20px;">💻</div><div><div class="card-title">Website Chat</div><div class="card-sub">Live chat / chatbot handoff</div></div></div><div class="sla"><span>SLA</span><span class="sla-time">2 minutes</span></div><div class="sla"><span>Tone</span><span class="badge badge-teal">Conversational</span></div><div class="sla"><span>Primary Goal</span><span>Clarify</span></div><div class="sla"><span>Next Step</span><span class="badge badge-teal">Book</span></div><div class="mt8"><ol style="padding-left:16px;font-size:12px;line-height:1.8;"><li>Respond within 2 min of handoff</li><li>Build rapport naturally</li><li>Ask qualifying questions conversationally</li><li>Offer to book a call with Travel Expert</li></ol></div><div class="rule-block mt8">Do not allow chat to turn into a full planning session.</div></div>
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--pina-dk);font-size:20px;">👥</div><div><div class="card-title">Facebook Groups</div><div class="card-sub">Community engagement</div></div></div><div class="sla"><span>SLA</span><span class="sla-time">Flexible</span></div><div class="sla"><span>Tone</span><span class="badge badge-gray">Helpful</span></div><div class="sla"><span>Primary Goal</span><span>Awareness</span></div><div class="sla"><span>Next Step</span><span class="badge badge-gray">Log / DM</span></div><div class="mt8"><ol style="padding-left:16px;font-size:12px;line-height:1.8;"><li>Answer questions helpfully</li><li>No immediate Calendly links</li><li>Position expertise naturally</li><li>Flag hot leads in HubSpot DM tracker</li></ol></div><div class="tip-block mt8">"Hi! I work with Destify — we help couples plan destination weddings. From my experience…"</div></div>
+  </div>
+  <div class="section-title mt24">If SLA Is Missed</div>
+  <div class="card"><div class="grid g-3"><div style="text-align:center;padding:12px;"><div style="font-size:24px;">⏱</div><div style="font-weight:700;margin:8px 0;">+15 minutes</div><p style="font-size:12px;color:var(--gray);">First follow-up attempt if initial SLA was missed</p></div><div style="text-align:center;padding:12px;border-left:1px solid var(--border);border-right:1px solid var(--border);"><div style="font-size:24px;">⏱</div><div style="font-weight:700;margin:8px 0;">+1 hour</div><p style="font-size:12px;color:var(--gray);">Second attempt if still no response</p></div><div style="text-align:center;padding:12px;"><div style="font-size:24px;">⏱</div><div style="font-weight:700;margin:8px 0;">End of Day</div><p style="font-size:12px;color:var(--gray);">Final same-day touch before moving to next-day follow-up</p></div></div></div>
+</div>
+
+<!-- QUALIFY -->
+<div id="tab-qualify" class="tab-panel">
+  <div class="section-title">Lead Qualification Framework</div>
+  <div class="grid g-2 mb16">
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--green-lt);font-size:18px;">✅</div><div><div class="card-title">Qualified Lead Criteria</div><div class="card-sub">All 3 must be present</div></div></div><ul class="checklist"><li>Timeline identified (ideally within 12–18 months)</li><li>Open to working with a Travel Expert</li><li>Destination interest expressed</li><li>Decision-making authority or influence</li></ul></div>
+    <div class="card"><div class="card-header"><div class="icon" style="background:var(--amber-lt);font-size:18px;">🔁</div><div><div class="card-title">Nurture Criteria</div><div class="card-sub">Any of these → Nurture</div></div></div><ul class="checklist"><li>Timeline vague or more than 18 months out</li><li>"Just looking" mentality</li><li>Not open to speaking with an expert yet</li><li>No response after 2+ attempts</li></ul></div>
+  </div>
+  <div class="section-title mt24">Core Qualifying Questions</div>
+  <div class="card mb16">
+    <table class="qual">
+      <tr><th>#</th><th>Question</th><th>High Intent Signal</th><th>Low Intent Signal</th></tr>
+      <tr><td><strong>1</strong></td><td>When are you hoping to get married or travel?</td><td>✅ Specific date, within 12–18 months</td><td>❌ "Not sure," "just exploring"</td></tr>
+      <tr><td><strong>2</strong></td><td>Do you have a destination in mind, or are you flexible?</td><td>✅ Named destination, open to options</td><td>❌ No interest, no research done</td></tr>
+      <tr><td><strong>3</strong></td><td>Have you worked with a travel expert before?</td><td>✅ Understands the role, open to working with one</td><td>❌ "I want to do it myself"</td></tr>
+    </table>
+  </div>
+  <div class="rule-block"><strong>This is a conversation, not a checklist.</strong> Work these questions in naturally. If it sounds like an interrogation, slow down.</div>
+  <div class="section-title mt24">Asset Sharing Rules</div>
+  <div class="grid g-3">
+    <div class="card"><div class="card-title mb8">📄 When to Share</div><ul class="checklist"><li>After first contact as a trust signal</li><li>When answering a specific question</li><li>During nurture to stay top of mind</li></ul></div>
+    <div class="card"><div class="card-title mb8">✅ Approved Assets</div><ul class="checklist"><li>Wedding Planning Timeline Checklist (primary)</li><li>Destination guides</li><li>How the process works overview</li><li>Testimonials / social proof</li></ul></div>
+    <div class="card"><div class="card-title mb8">⚠️ Rules</div><ul class="checklist"><li>Never send more than 2 assets at once</li><li>Always contextualize why you're sending</li><li>Log asset in HubSpot notes every time</li></ul></div>
+  </div>
+</div>
+
+<!-- PIPELINES -->
+<div id="tab-pipelines" class="tab-panel">
+  <div class="section-title">Social Leads Pipeline — SDR Owned (ID: 846163971)</div>
+  <p style="font-size:12px;color:var(--gray);margin-bottom:16px;">This pipeline lives in HubSpot Leads. SDR owns every stage until Meeting Booked → Deal conversion.</p>
+  <div class="pipeline mb16">
+    <div class="pipeline-stage tooltip-host" style="background:var(--lagoon-lt);border-color:var(--teal);"><span class="stage-num">1</span><span class="stage-label">New Social Lead</span><span class="stage-action">Lead auto-created from source</span><span style="display:block;margin-top:4px;"><span class="badge badge-teal">Lead</span> <span style="font-size:9px;color:var(--gray);">ID: 1262246203</span></span><div class="tooltip">Triggered by Meta form, website form, TikTok, or manual log. SLA clock starts here.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--amber);"><span class="stage-num">2</span><span class="stage-label">Attempted Contact</span><span class="stage-action">SDR made first outreach</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 1262246204</span><div class="tooltip">Call, SMS, or DM sent. Log every attempt in HubSpot.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--sky-lt);border-color:var(--blue);"><span class="stage-num">3</span><span class="stage-label">Connected</span><span class="stage-action">Two-way conversation started</span><span style="display:block;margin-top:4px;"><span class="badge badge-blue">MQL (Paid Social)</span> <span style="font-size:9px;color:var(--gray);">ID: 1262246205</span></span><div class="tooltip">Lead responded and engaged. Begin qualification.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--pina-dk);border-color:var(--purple);"><span class="stage-num">4</span><span class="stage-label">Qualified Lead</span><span class="stage-action">Timeline + intent + openness confirmed</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 1262240438</span><div class="tooltip">All 3 criteria met. Ready to book.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--gray-lt);border-color:var(--gray);"><span class="stage-num">5</span><span class="stage-label">Nurture — Short Term</span><span class="stage-action">Not ready, likely &lt;6 months</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 1262204026</span><div class="tooltip">Lead not ready but likely within 6 months. Send 1–2 assets max. Set follow-up task.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--gray-lt);border-color:var(--gray);"><span class="stage-num">6</span><span class="stage-label">Nurture — Long Term</span><span class="stage-action">Not ready, likely 6+ months</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 1262204027</span><div class="tooltip">Lead 6+ months out. Monthly light-touch max. No pressure.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--green-lt);border-color:var(--green);"><span class="stage-num">7</span><span class="stage-label">Meeting Booked</span><span class="stage-action">Calendly booked, notes logged</span><span style="display:block;margin-top:4px;"><span class="badge badge-green">Deal</span> <span style="font-size:9px;color:var(--gray);">ID: 1262204028</span></span><div class="tooltip">Round Robin Calendly confirmed. Full notes + qualification summary logged. Convert to Deal.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--red);"><span class="stage-num">8</span><span class="stage-label">Disqualified</span><span class="stage-action">No intent, out of scope</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 1262246207</span><div class="tooltip">Mark as Disqualified. Log reason. Stop outreach immediately.</div></div>
+  </div>
+  <div class="big-arrow">↓</div>
+  <div style="text-align:center;font-size:12px;color:var(--gray);margin-bottom:8px;">MQL Handoff — Lead converted to Deal in HubSpot</div>
+  <div class="big-arrow">↓</div>
+  <div class="section-title mt8">Main Sales Pipeline — Travel Expert Owned (ID: 146962616)</div>
+  <p style="font-size:12px;color:var(--gray);margin-bottom:16px;">Once a Lead converts to a Deal, it enters this pipeline. SDR has no further role.</p>
+  <div class="pipeline">
+    <div class="pipeline-stage tooltip-host" style="background:var(--gray-lt);border-color:var(--gray);"><span class="stage-num">1</span><span class="stage-label">Unassigned Deal</span><span class="stage-action">Pending TE assignment</span><span style="display:block;margin-top:4px;"><span class="badge badge-gray">MQL (non-Paid Social)</span> <span style="font-size:9px;color:var(--gray);">ID: 1000746864</span></span><div class="tooltip">Deal just created. Round Robin assigns Travel Expert automatically.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--sky-lt);border-color:var(--blue);"><span class="stage-num">2</span><span class="stage-label">New Leads</span><span class="stage-action">TE assigned, intro outreach</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 254555714</span><div class="tooltip">Travel Expert reviews SDR notes and makes first contact.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--sky-lt);border-color:var(--blue);"><span class="stage-num">3</span><span class="stage-label">Initial Connect</span><span class="stage-action">TE contacted couple</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 249125182</span><div class="tooltip">Consultation scheduled or in progress.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--amber);"><span class="stage-num">4</span><span class="stage-label">Building Quote</span><span class="stage-action">Resort matching underway</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 249095013</span><div class="tooltip">TE compiling resort and pricing options for the couple.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--amber);"><span class="stage-num">5</span><span class="stage-label">Quote Sent</span><span class="stage-action">Proposal delivered</span><span style="display:block;margin-top:4px;"><span class="badge badge-amber">SQL</span> <span style="font-size:9px;color:var(--gray);">ID: 249125183</span></span><div class="tooltip">Couple reviewing options. Follow up after 2–3 days. Bucket: SQL.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--amber);"><span class="stage-num">6</span><span class="stage-label">Consultation Stage</span><span class="stage-action">Active discussion</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 249125184</span><div class="tooltip">Deep consultation — resort selection, guest counts, room blocks.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--pina-dk);border-color:var(--purple);"><span class="stage-num">7</span><span class="stage-label">Pending Wedding Date</span><span class="stage-action">Awaiting date confirmation</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 256584317</span><div class="tooltip">Couple still finalizing their wedding date before committing.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--lagoon-lt);border-color:var(--teal);"><span class="stage-num">8</span><span class="stage-label">Waiting on Deposits</span><span class="stage-action">Deposits requested</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 249125186</span><div class="tooltip">Verbal commitment received. Awaiting deposit to secure booking.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--lagoon-lt);border-color:var(--teal);"><span class="stage-num">9</span><span class="stage-label">Pending Approval</span><span class="stage-action">Internal review</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 1080063092</span><div class="tooltip">Booking under internal review before final confirmation.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--green-lt);border-color:var(--green);"><span class="stage-num">10</span><span class="stage-label">Converted</span><span class="stage-action">🎉 Booked! GX takes over</span><span style="display:block;margin-top:4px;"><span class="badge badge-green">Wedding Booked</span> <span style="font-size:9px;color:var(--gray);">ID: 249142352</span></span><div class="tooltip">Booking confirmed, deposit paid. Client Experience team takes ownership.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--red);"><span class="stage-num">11</span><span class="stage-label">Closed Lost</span><span class="stage-action">Didn't close</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 249142353</span><div class="tooltip">Log reason. No further outreach.</div></div>
+    <div class="pipeline-stage tooltip-host" style="background:var(--coral-lt);border-color:var(--red);"><span class="stage-num">12</span><span class="stage-label">Closed NSQL</span><span class="stage-action">Never sales-qualified</span><span style="display:block;margin-top:4px;font-size:9px;color:var(--gray);">ID: 949135210</span><div class="tooltip">Lead was never a valid sales opportunity. Useful for funnel quality tracking.</div></div>
+  </div>
+</div>
+
+<!-- HANDOFF -->
+<div id="tab-handoff" class="tab-panel">
+  <div class="section-title">Ownership Contract — Who Owns What and When</div>
+  <div class="handoff-row">
+    <div class="handoff-owner" style="background:var(--teal-dk);">SDR</div>
+    <div class="handoff-content">
+      <div class="handoff-title">Lead Created → Qualified → Meeting Booked</div>
+      <div class="grid g-3 mt8">
+        <div><div class="badge badge-teal mb8">Actions</div><ul class="checklist"><li>Immediate response (SLA)</li><li>Qualify via conversation</li><li>Share relevant assets (max 2)</li><li>Book via Calendly Round Robin</li></ul></div>
+        <div><div class="badge badge-amber mb8">Before Converting</div><ul class="checklist"><li>All notes logged</li><li>Qualification summary written</li><li>Assets documented</li><li>Red flags clearly stated</li></ul></div>
+        <div><div class="badge badge-gray mb8">Systems</div><ul class="checklist"><li>HubSpot Leads</li><li>HubSpot Conversations Inbox</li><li>Calendly (Round Robin)</li><li>DM Tracker Sheet</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="big-arrow">↓ Convert Lead → Deal</div>
+  <div class="handoff-row">
+    <div class="handoff-owner" style="background:var(--purple);">TRAVEL EXPERT</div>
+    <div class="handoff-content">
+      <div class="handoff-title">Deal Created → Consultation → Deposit → Converted</div>
+      <div class="grid g-3 mt8">
+        <div><div class="badge badge-purple mb8">Actions</div><ul class="checklist"><li>Review SDR notes in full</li><li>Conduct consultation call</li><li>Build & send resort quotes</li><li>Follow up through deposit</li></ul></div>
+        <div><div class="badge badge-amber mb8">Key Stages</div><ul class="checklist"><li>Initial Connect</li><li>Building Quote → Quote Sent</li><li>Consultation Stage</li><li>Waiting on Deposits</li></ul></div>
+        <div><div class="badge badge-gray mb8">Systems</div><ul class="checklist"><li>HubSpot Deals</li><li>Main Sales Pipeline</li><li>Resort Partner Platforms</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="big-arrow">↓ Deposit Paid</div>
+  <div class="handoff-row">
+    <div class="handoff-owner" style="background:var(--blue);">GX TEAM</div>
+    <div class="handoff-content">
+      <div class="handoff-title">Converted → Group Leader Journey → Wedding Day</div>
+      <div class="grid g-2 mt8">
+        <div><div class="badge badge-blue mb8">Actions</div><ul class="checklist"><li>Confirmation & onboarding</li><li>Guest travel coordination</li><li>Room block management</li><li>Pre-wedding support</li></ul></div>
+        <div><div class="badge badge-gray mb8">Handoff Requirement</div><p style="font-size:12px;margin-top:4px;">Full deal file + all notes from Travel Expert transferred. GX owns all communication.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="stop-block mt16"><strong>🛑 HARD STOP RULES — No Exceptions:</strong><br/>• Once Lead → Deal: SDR stops all outreach immediately<br/>• Once Deposit Paid: Travel Expert transitions to GX<br/>• SDR does not answer follow-up questions from converted leads<br/>• SDR does not send assets to converted leads</div>
+</div>
+
+<!-- SCRIPTS -->
+<div id="tab-scripts" class="tab-panel">
+  <div class="section-title">Common Objections & Guardrail Responses</div>
+  <p style="font-size:12px;color:var(--gray);margin-bottom:16px;">These are suggested responses — not scripts. Adapt to sound human.</p>
+  <div class="obj-card"><div class="obj-question">💰 "How much does it cost?"</div><div class="obj-answer">"Great question. Pricing depends on destination, dates, and group size — that's exactly what our Travel Experts help you figure out. Let me get you connected with the right person."</div></div>
+  <div class="obj-card"><div class="obj-question">🗓 "What happens after we book?"</div><div class="obj-answer">"Once you book, our Client Experience Team takes over and guides you step-by-step. I'll make sure you're connected to the right expert first."</div></div>
+  <div class="obj-card"><div class="obj-question">📖 "Can you explain the whole process?"</div><div class="obj-answer">"I'll give you the short version now, and your Travel Expert will walk you through all the details — they're the real experts. The quick version is: we handle everything from resort selection to guest booking."</div></div>
+  <div class="obj-card"><div class="obj-question">⏳ "We're not ready yet / Just looking"</div><div class="obj-answer">"Totally understand — most couples start exploring early, which is actually smart. We have a free wedding planning timeline that shows you what to focus on each month. Want me to send it over?"</div></div>
+  <div class="obj-card"><div class="obj-question">🤔 "We found you on TikTok / Meta / Instagram"</div><div class="obj-answer">"Glad you found us! A lot of couples reach out after seeing our destination wedding content. We specialize in making this whole process easy — resort, travel, guests, everything. Happy to connect you with one of our Travel Experts."</div></div>
+  <div class="section-title mt24">ManyChat / Automation Handoff Cheat Sheet</div>
+  <div class="card"><div class="grid g-3"><div><div class="badge badge-teal mb8">Before Responding</div><ul class="checklist"><li>Review ManyChat transcript</li><li>Identify questions already answered</li><li>Note what content/links were shared</li></ul></div><div><div class="badge badge-green mb8">DO</div><ul class="checklist"><li>"I saw you were looking at [X]…"</li><li>Ask only clarifying questions</li><li>Move to value quickly</li><li>Take over immediately for pricing / urgency / confusion</li></ul></div><div><div class="badge badge-red mb8">DO NOT</div><ul class="checklist"><li>Restart automation questions</li><li>Send long paragraphs</li><li>Over-educate before qualification</li><li>Ignore context from automation</li></ul></div></div></div>
+  <div class="section-title mt24">Tone Standards</div>
+  <div class="grid g-2">
+    <div class="card" style="border-left:4px solid var(--green)"><div class="badge badge-green mb8">✅ Sound Like This</div><ul class="checklist"><li>Friendly, warm, genuinely curious</li><li>Calm and confident — not pushy</li><li>Human — like a knowledgeable friend</li><li>Short sentences, especially in DMs</li><li>One question at a time</li></ul></div>
+    <div class="card" style="border-left:4px solid var(--red)"><div class="badge badge-red mb8">❌ Not Like This</div><ul class="checklist"><li>Robotic scripts or templates copy-pasted</li><li>Pressure or urgency tactics</li><li>Over-explaining or over-educating</li><li>Long walls of text in DMs</li><li>Multiple questions in one message</li></ul></div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div id="tab-kpis" class="tab-panel">
+  <div class="section-title">Weekly Performance KPIs</div>
+  <p style="font-size:12px;color:var(--gray);margin-bottom:16px;">Quality over volume. Bad meetings waste Travel Expert time. Track these weekly.</p>
+  <div class="grid g-3 mb16">
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--teal)">⚡</div><div class="kpi-label">Speed to First Response</div><div class="kpi-sub">Target: within SLA per channel</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--blue)">📞</div><div class="kpi-label">Calls Made</div><div class="kpi-sub">Total outbound call attempts</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--amber)">💬</div><div class="kpi-label">Conversations Started</div><div class="kpi-sub">Two-way engagements initiated</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--green)">📅</div><div class="kpi-label">Meetings Booked</div><div class="kpi-sub">Calendly bookings confirmed</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--purple)">👁</div><div class="kpi-label">Show Rate</div><div class="kpi-sub">% of booked meetings that show</div></div>
+    <div class="kpi-card"><div class="kpi-num" style="color:var(--teal-dk)">🎯</div><div class="kpi-label">Lead → Deal Quality</div><div class="kpi-sub">Qualified handoffs, not just volume</div></div>
+  </div>
+  <div class="section-title mt8">Weekly Feedback Loop (SDR → Social & Marketing)</div>
+  <div class="card">
+    <p style="font-size:12px;margin-bottom:12px;">Submit EOW via shared Excel/Doc. This feedback improves lead quality, automation, and content strategy.</p>
+    <table class="qual">
+      <tr><th>Field</th><th>What to Include</th><th>Why It Matters</th></tr>
+      <tr><td>Common Questions</td><td>What leads ask most this week</td><td>Informs content strategy</td></tr>
+      <tr><td>Objections / Hesitations</td><td>What's causing friction in conversations</td><td>Refines messaging & automation</td></tr>
+      <tr><td>Points of Confusion</td><td>Pricing, process, destinations, timing</td><td>Better-quality leads entering funnel</td></tr>
+      <tr><td>What Resonates</td><td>Content or messaging that's working</td><td>Scale what works</td></tr>
+      <tr><td>What Feels Misaligned</td><td>Any disconnect between marketing content and reality</td><td>Aligns expectations earlier</td></tr>
+    </table>
+  </div>
+  <div class="section-title mt24">DM Tracking (Daily Hygiene)</div>
+  <div class="card">
+    <p style="font-size:12px;margin-bottom:12px;">Log all new inbound Instagram/TikTok DM leads same day in the shared tracking sheet.</p>
+    <table class="qual">
+      <tr><th>Field</th><th>Options / Notes</th></tr>
+      <tr><td>Date of First Inbound DM</td><td>Log same day</td></tr>
+      <tr><td>Handle / Name</td><td>Instagram/TikTok handle</td></tr>
+      <tr><td>Source</td><td>Comment, DM, keyword trigger, post/reel (if known)</td></tr>
+      <tr><td>Intent Level</td><td>Early-stage / Exploring / High-intent</td></tr>
+      <tr><td>Outcome</td><td>Resource sent / Nurtured / Booked call / No response</td></tr>
+      <tr><td>Notes</td><td>High-level themes only — no full transcripts needed</td></tr>
+    </table>
+    <div class="tip-block mt8">Consistency matters more than perfection here.</div>
+  </div>
+</div>
+
+</main>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+  function toggleStep(el) { el.classList.toggle('expanded'); }
+</script>
+</body>
+</html>
